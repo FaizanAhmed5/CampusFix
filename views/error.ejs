@@ -1,0 +1,8 @@
+<% if (user) { %><%- include('partials/shell-top') %><% } else { %><%- include('partials/meta') %><body class="auth-body"><main class="content"><% } %>
+<div class="empty error-page">
+  <div class="error-code"><%= code %></div>
+  <h2><%= title %></h2>
+  <p class="muted"><%= message %></p>
+  <a href="/" class="btn btn-primary"><%- icon('home') %> Back to home</a>
+</div>
+<% if (user) { %><%- include('partials/shell-bottom') %><% } else { %></main><script src="/js/app.js"></script></body></html><% } %>

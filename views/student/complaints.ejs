@@ -1,0 +1,52 @@
+<%- include('../partials/shell-top') %>
+<div class="page-head">
+  <div>
+    <h1>My complaints</h1>
+    <p class="muted">Track everything you've reported and see the latest status.</p>
+  </div>
+  <a href="/student/complaints/new" class="btn btn-primary"><%- icon('plus') %> New complaint</a>
+</div>
+
+<div class="tabs">
+  <a href="/student/complaints" class="tab <%= !filters.status ? 'active' : '' %>">All <span><%= stats.total %></span></a>
+  <% STATUSES.forEach(s => { %>
+    <a href="/student/complaints?status=<%= encodeURIComponent(s) %>" class="tab <%= filters.status === s ? 'active' : '' %>"><%= s %> <span><%= stats[s] %></span></a>
+  <% }) %>
+</div>
+
+<form class="toolbar" method="get">
+  <% if (filters.status) { %><input type="hidden" name="status" value="<%= filters.status %>"><% } %>
+  <div class="input-icon grow"><%- icon('search') %><input name="q" value="<%= filters.q %>" placeholder="Search by title, reference or location…"></div>
+  <button class="btn btn-secondary">Search</button>
+</form>
+
+<% if (!complaints.length) { %>
+  <div class="card empty">
+    <div class="empty-icon"><%- icon('search') %></div>
+    <h4>No complaints found</h4>
+    <p class="muted">Try a different filter, or submit a new complaint.</p>
+  </div>
+<% } else { %>
+  <div class="complaint-grid">
+    <% complaints.forEach(c => { %>
+      <a href="/student/complaints/<%= c.id %>" class="complaint-card">
+        <div class="cc-top">
+          <span class="cat-icon cat-<%= c.category_icon %>"><%- icon(c.category_icon) %></span>
+          <span class="ref"><%= c.ref_no %></span>
+          <%- include('../partials/status', { status: c.status }) %>
+        </div>
+        <h4><%= c.title %></h4>
+        <p class="clamp"><%= c.description %></p>
+        <div class="cc-meta">
+          <span><%- icon('pin') %><%= c.location %></span>
+          <%- include('../partials/priority', { priority: c.priority }) %>
+        </div>
+        <div class="cc-foot">
+          <span><%- icon('calendar') %><%= fmtDate(c.created_at, false) %></span>
+          <span class="muted">Updated <%= timeAgo(c.updated_at) %></span>
+        </div>
+      </a>
+    <% }) %>
+  </div>
+<% } %>
+<%- include('../partials/shell-bottom') %>

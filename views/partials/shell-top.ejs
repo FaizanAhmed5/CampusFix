@@ -1,0 +1,62 @@
+<%- include('meta') %>
+<body>
+<%
+  const isAdmin = user.role === 'admin';
+  const nav = isAdmin
+    ? [['/admin/dashboard', 'home', 'Dashboard'], ['/admin/complaints', 'inbox', 'All Complaints'], ['/admin/summary', 'chart', 'Summary Report']]
+    : [['/student/dashboard', 'home', 'Dashboard'], ['/student/complaints', 'list', 'My Complaints'], ['/student/complaints/new', 'plus', 'New Complaint']];
+  const isActive = (href) => path === href || (href.endsWith('/complaints') && path.startsWith(href + '/') && !path.endsWith('/new'));
+  const initials = user.name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
+%>
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <a href="/" class="brand">
+      <span class="brand-mark"><%- icon('tool') %></span>
+      <span class="brand-text"><strong><%= appName %></strong><small>Campus Maintenance</small></span>
+    </a>
+    <div class="nav-label"><%= isAdmin ? 'Administration' : 'Student Portal' %></div>
+    <nav class="nav">
+      <% nav.forEach(([href, ic, label]) => { %>
+        <a href="<%= href %>" class="nav-link <%= isActive(href) ? 'active' : '' %>"><%- icon(ic) %><span><%= label %></span></a>
+      <% }) %>
+    </nav>
+    <% if (!isAdmin) { %>
+    <div class="side-card">
+      <div class="side-card-icon"><%- icon('message') %></div>
+      <strong>Spotted an issue?</strong>
+      <p>Report broken facilities in under a minute.</p>
+      <a href="/student/complaints/new" class="btn btn-light btn-sm">Report now</a>
+    </div>
+    <% } else { %>
+    <div class="side-card">
+      <div class="side-card-icon"><%- icon('download') %></div>
+      <strong>Export data</strong>
+      <p>Download all complaints as a CSV spreadsheet.</p>
+      <a href="/admin/export.csv" class="btn btn-light btn-sm">Download CSV</a>
+    </div>
+    <% } %>
+    <form action="/logout" method="post" class="logout-form">
+      <button type="submit" class="nav-link logout"><%- icon('logout') %><span>Sign out</span></button>
+    </form>
+  </aside>
+  <div class="backdrop" id="backdrop"></div>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu"><%- icon('menu') %></button>
+      <div class="topbar-title"><%= title %></div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle theme">
+          <span class="when-light"><%- icon('moon') %></span><span class="when-dark"><%- icon('sun') %></span>
+        </button>
+        <div class="user-chip">
+          <span class="avatar <%= isAdmin ? 'avatar-admin' : '' %>"><%= initials %></span>
+          <span class="user-meta"><strong><%= user.name %></strong><small><%= isAdmin ? 'Administrator' : (user.reg_no || 'Student') %></small></span>
+        </div>
+        <form action="/logout" method="post" class="topbar-logout">
+          <button type="submit" class="btn btn-secondary btn-sm logout-btn" title="Sign out"><%- icon('logout') %><span>Sign out</span></button>
+        </form>
+      </div>
+    </header>
+    <main class="content">
+      <%- include('flash') %>

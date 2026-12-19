@@ -1,0 +1,65 @@
+<%- include('../partials/shell-top') %>
+<% const qs = new URLSearchParams(Object.entries(filters).filter(([, v]) => v)).toString(); %>
+<div class="page-head">
+  <div>
+    <h1>All complaints</h1>
+    <p class="muted">Review, filter and update every complaint submitted by students.</p>
+  </div>
+  <a href="/admin/export.csv<%= qs ? '?' + qs : '' %>" class="btn btn-secondary"><%- icon('download') %> Export CSV</a>
+</div>
+
+<div class="tabs">
+  <a href="/admin/complaints" class="tab <%= !filters.status ? 'active' : '' %>">All <span><%= stats.total %></span></a>
+  <% STATUSES.forEach(s => { %>
+    <a href="/admin/complaints?status=<%= encodeURIComponent(s) %>" class="tab <%= filters.status === s ? 'active' : '' %>"><%= s %> <span><%= stats[s] %></span></a>
+  <% }) %>
+</div>
+
+<form class="toolbar" method="get">
+  <% if (filters.status) { %><input type="hidden" name="status" value="<%= filters.status %>"><% } %>
+  <div class="input-icon grow"><%- icon('search') %><input name="q" value="<%= filters.q %>" placeholder="Search title, reference, location, student or reg. no…"></div>
+  <select name="category" aria-label="Category">
+    <option value="">All categories</option>
+    <% categories.forEach(c => { %><option value="<%= c.id %>" <%= filters.category === c.id ? 'selected' : '' %>><%= c.name %></option><% }) %>
+  </select>
+  <select name="priority" aria-label="Priority">
+    <option value="">All priorities</option>
+    <% PRIORITIES.forEach(p => { %><option <%= filters.priority === p ? 'selected' : '' %>><%= p %></option><% }) %>
+  </select>
+  <button class="btn btn-primary"><%- icon('filter') %> Apply</button>
+  <% if (filters.q || filters.category || filters.priority) { %><a href="/admin/complaints<%= filters.status ? '?status=' + encodeURIComponent(filters.status) : '' %>" class="btn btn-secondary">Clear</a><% } %>
+</form>
+
+<div class="card table-card">
+  <% if (!complaints.length) { %>
+    <div class="empty"><div class="empty-icon"><%- icon('search') %></div><h4>No complaints match these filters</h4><p class="muted">Try clearing the search or picking another status.</p></div>
+  <% } else { %>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>Reference</th><th>Complaint</th><th>Student</th><th>Priority</th><th>Status</th><th>Submitted</th><th></th></tr>
+      </thead>
+      <tbody>
+        <% complaints.forEach(c => { %>
+          <tr onclick="location.href='/admin/complaints/<%= c.id %>'">
+            <td data-label="Reference"><span class="ref"><%= c.ref_no %></span></td>
+            <td data-label="Complaint">
+              <div class="cell-main">
+                <span class="cat-icon sm cat-<%= c.category_icon %>"><%- icon(c.category_icon) %></span>
+                <div><strong><%= c.title %></strong><small><%= c.category %> · <%= c.location %></small></div>
+              </div>
+            </td>
+            <td data-label="Student"><strong class="nowrap"><%= c.student_name %></strong><small class="block muted"><%= c.student_reg %></small></td>
+            <td data-label="Priority"><%- include('../partials/priority', { priority: c.priority }) %></td>
+            <td data-label="Status"><%- include('../partials/status', { status: c.status }) %></td>
+            <td data-label="Submitted" class="nowrap"><%= fmtDate(c.created_at, false) %><small class="block muted"><%= timeAgo(c.created_at) %></small></td>
+            <td class="td-action"><a href="/admin/complaints/<%= c.id %>" class="btn btn-sm btn-secondary">Manage</a></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <div class="table-foot muted">Showing <%= complaints.length %> complaint<%= complaints.length === 1 ? '' : 's' %></div>
+  <% } %>
+</div>
+<%- include('../partials/shell-bottom') %>

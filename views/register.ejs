@@ -1,0 +1,53 @@
+<%- include('partials/meta') %>
+<body class="auth-body">
+<div class="auth">
+  <%- include('auth-hero') %>
+  <section class="auth-panel">
+    <div class="auth-form-wrap">
+      <button class="icon-btn theme-float" id="themeBtn" aria-label="Toggle dark mode">
+        <span class="when-light"><%- icon('moon') %></span><span class="when-dark"><%- icon('sun') %></span>
+      </button>
+      <h2>Create student account</h2>
+      <p class="muted">Register with your university details to start reporting issues.</p>
+      <%- include('partials/errors') %>
+      <form method="post" action="/register" class="form" novalidate>
+        <label class="field">
+          <span>Full name</span>
+          <div class="input-icon"><%- icon('user') %><input name="name" value="<%= form.name || '' %>" placeholder="e.g. Ali Raza" required minlength="3"></div>
+        </label>
+        <div class="grid-2">
+          <label class="field">
+            <span>Registration no.</span>
+            <div class="input-icon"><%- icon('flag') %><input name="reg_no" value="<%= form.reg_no || '' %>" placeholder="FA23-BSE-001" required></div>
+          </label>
+          <label class="field">
+            <span>Department</span>
+            <select name="department" required>
+              <option value="">Select…</option>
+              <% DEPARTMENTS.forEach(d => { %><option <%= form.department === d ? 'selected' : '' %>><%= d %></option><% }) %>
+            </select>
+          </label>
+        </div>
+        <label class="field">
+          <span>Email address</span>
+          <div class="input-icon"><%- icon('mail') %><input type="email" name="email" value="<%= form.email || '' %>" placeholder="you@cuisahiwal.edu.pk" required autocomplete="email"></div>
+        </label>
+        <div class="grid-2">
+          <label class="field">
+            <span>Password</span>
+            <div class="input-icon"><%- icon('lock') %><input type="password" name="password" placeholder="Min. 6 characters" required minlength="6" autocomplete="new-password"></div>
+          </label>
+          <label class="field">
+            <span>Confirm password</span>
+            <div class="input-icon"><%- icon('lock') %><input type="password" name="confirm" placeholder="Repeat password" required autocomplete="new-password"></div>
+          </label>
+        </div>
+        <button class="btn btn-primary btn-block btn-lg" type="submit">Create account <%- icon('arrow') %></button>
+      </form>
+      <p class="auth-switch">Already registered? <a href="/login">Sign in</a></p>
+    </div>
+  </section>
+</div>
+<script src="/js/app.js"></script>
+</body>
+</html>

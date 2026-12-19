@@ -1,0 +1,130 @@
+<%- include('../partials/shell-top') %>
+<%
+  const open = stats.Pending + stats['In Progress'];
+  const fmtHours = (h) => h == null ? '—' : h < 24 ? `${h.toFixed(1)} h` : `${(h / 24).toFixed(1)} days`;
+  // donut segments
+  const segs = [['Pending', 'var(--st-pending)'], ['In Progress', 'var(--st-progress)'], ['Resolved', 'var(--st-resolved)'], ['Rejected', 'var(--st-rejected)']];
+  let acc = 0; const stops = [];
+  segs.forEach(([s, col]) => {
+    const pct = stats.total ? stats[s] / stats.total * 100 : 0;
+    if (pct > 0) { stops.push(`${col} ${acc}% ${acc + pct}%`); acc += pct; }
+  });
+  const donut = stops.length ? `conic-gradient(${stops.join(', ')})` : 'conic-gradient(var(--border) 0 100%)';
+  const maxTrend = Math.max(1, ...trend.map(t => t.n));
+  const maxPrio = Math.max(1, ...byPriority.map(p => p.n));
+  const trendTotal = trend.reduce((a, t) => a + t.n, 0);
+%>
+<div class="page-head">
+  <div>
+    <h1>Complaint summary report</h1>
+    <p class="muted">
+      <%= range.from || range.to ? `Complaints submitted ${range.from ? 'from ' + fmtDate(range.from, false) : ''} ${range.to ? 'to ' + fmtDate(range.to, false) : ''}` : 'All complaints to date' %>
+      · Generated <%= fmtDate(generatedAt.toISOString().slice(0, 19).replace('T', ' ')) %>
+    </p>
+  </div>
+  <div class="head-actions no-print">
+    <a href="/admin/export.csv" class="btn btn-secondary"><%- icon('download') %> CSV</a>
+    <button class="btn btn-primary" onclick="window.print()"><%- icon('printer') %> Print / PDF</button>
+  </div>
+</div>
+
+<form class="toolbar no-print" method="get">
+  <label class="inline-field"><span>From</span><input type="date" name="from" value="<%= range.from %>"></label>
+  <label class="inline-field"><span>To</span><input type="date" name="to" value="<%= range.to %>"></label>
+  <button class="btn btn-primary"><%- icon('filter') %> Apply range</button>
+  <% if (range.from || range.to) { %><a href="/admin/summary" class="btn btn-secondary">Reset</a><% } %>
+</form>
+
+<section class="kpis">
+  <div class="kpi"><small>Total complaints</small><strong><%= stats.total %></strong><span class="muted"><%= open %> still open</span></div>
+  <div class="kpi"><small>Resolution rate</small><strong><%= resolutionRate %>%</strong><span class="muted"><%= stats.Resolved %> of <%= stats.total %> resolved</span></div>
+  <div class="kpi"><small>Avg. resolution time</small><strong><%= fmtHours(avgHours) %></strong><span class="muted">submission → resolved</span></div>
+  <div class="kpi"><small>Rejected</small><strong><%= stats.Rejected %></strong><span class="muted">out of scope / duplicates</span></div>
+</section>
+
+<div class="grid-2 gap-lg">
+  <section class="card">
+    <div class="card-head"><h3>Status breakdown</h3></div>
+    <div class="donut-wrap">
+      <div class="donut" style="background: <%= donut %>" role="img" aria-label="Status breakdown donut chart">
+        <div class="donut-hole"><strong><%= stats.total %></strong><small>complaints</small></div>
+      </div>
+      <ul class="legend">
+        <% segs.forEach(([s]) => { const m = STATUS_META[s]; const pct = stats.total ? Math.round(stats[s] / stats.total * 100) : 0; %>
+          <li data-tip="<%= s %>: <%= stats[s] %> (<%= pct %>%)">
+            <span class="swatch sw-<%= m.cls %>"></span>
+            <span class="legend-name"><%- icon(m.icon) %><%= s %></span>
+            <strong><%= stats[s] %></strong><span class="muted"><%= pct %>%</span>
+          </li>
+        <% }) %>
+      </ul>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h3>Complaints by priority</h3></div>
+    <div class="hbars">
+      <% byPriority.forEach(p => { %>
+        <div class="hbar" data-tip="<%= p.name %> priority: <%= p.n %>">
+          <span class="hbar-label"><%- include('../partials/priority', { priority: p.name }) %></span>
+          <span class="hbar-track"><span class="hbar-fill" style="width: <%= (p.n / maxPrio * 100).toFixed(1) %>%"></span></span>
+          <span class="hbar-val"><%= p.n %></span>
+        </div>
+      <% }) %>
+    </div>
+  </section>
+</div>
+
+<section class="card">
+  <div class="card-head">
+    <h3>Daily submissions</h3>
+    <span class="muted small"><%= trendTotal %> complaints · <%= fmtDate(trend[0].d, false) %> – <%= fmtDate(trend[trend.length - 1].d, false) %></span>
+  </div>
+  <div class="columns" role="img" aria-label="Daily complaint submissions column chart">
+    <% trend.forEach(t => { const dd = new Date(t.d + 'T00:00:00'); %>
+      <div class="col" data-tip="<%= fmtDate(t.d, false) %>: <%= t.n %> complaint<%= t.n === 1 ? '' : 's' %>">
+        <div class="col-plot"><span class="col-bar" style="height: <%= (t.n / maxTrend * 88).toFixed(1) %>%"><span class="col-val"><%= t.n || '' %></span></span></div>
+        <span class="col-label"><%= dd.getDate() %><small><%= dd.toLocaleString('en-GB', { month: 'short' }) %></small></span>
+      </div>
+    <% }) %>
+  </div>
+</section>
+
+<section class="card table-card">
+  <div class="card-head">
+    <h3>Category summary</h3>
+    <ul class="legend legend-inline">
+      <% segs.forEach(([s]) => { %><li><span class="swatch sw-<%= STATUS_META[s].cls %>"></span><%= s %></li><% }) %>
+    </ul>
+  </div>
+  <div class="table-wrap">
+    <table class="table table-summary">
+      <thead><tr><th>Category</th><th class="num">Total</th><th class="num">Pending</th><th class="num">In progress</th><th class="num">Resolved</th><th class="num">Rejected</th><th>Distribution</th></tr></thead>
+      <tbody>
+        <% byCategory.forEach(c => { %>
+          <tr>
+            <td data-label="Category"><div class="cell-main"><span class="cat-icon sm cat-<%= c.icon %>"><%- icon(c.icon) %></span><strong><%= c.name %></strong></div></td>
+            <td data-label="Total" class="num"><strong><%= c.total %></strong></td>
+            <td data-label="Pending" class="num"><%= c.pending || 0 %></td>
+            <td data-label="In progress" class="num"><%= c.progress || 0 %></td>
+            <td data-label="Resolved" class="num"><%= c.resolved || 0 %></td>
+            <td data-label="Rejected" class="num"><%= c.rejected || 0 %></td>
+            <td data-label="Distribution" class="dist-cell">
+              <% if (c.total) { %>
+              <div class="stackbar">
+                <% [['pending', c.pending], ['progress', c.progress], ['resolved', c.resolved], ['rejected', c.rejected]].forEach(([k, v]) => { if (v) { %>
+                  <span class="sb sb-<%= k %>" style="flex: <%= v %>" data-tip="<%= c.name %> · <%= k === 'progress' ? 'In Progress' : k[0].toUpperCase() + k.slice(1) %>: <%= v %>"></span>
+                <% } }) %>
+              </div>
+              <% } else { %><span class="muted small">No complaints</span><% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+      <tfoot>
+        <tr><td><strong>Total</strong></td><td class="num"><strong><%= stats.total %></strong></td><td class="num"><%= stats.Pending %></td><td class="num"><%= stats['In Progress'] %></td><td class="num"><%= stats.Resolved %></td><td class="num"><%= stats.Rejected %></td><td></td></tr>
+      </tfoot>
+    </table>
+  </div>
+</section>
+<%- include('../partials/shell-bottom') %>

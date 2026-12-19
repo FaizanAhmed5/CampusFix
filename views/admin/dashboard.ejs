@@ -1,0 +1,64 @@
+<%- include('../partials/shell-top') %>
+<% const maxCat = Math.max(1, ...byCategory.map(c => c.n)); const open = stats.Pending + stats['In Progress']; %>
+<section class="hero-banner hero-admin">
+  <div>
+    <span class="eyebrow">Estate & Maintenance Office</span>
+    <h1>Good to see you, <%= user.name.split(' ')[0] %>.</h1>
+    <p><strong><%= open %></strong> complaint<%= open === 1 ? '' : 's' %> need attention · <strong><%= todayNew %></strong> new today · <strong><%= students %></strong> registered students.</p>
+    <div class="hero-actions">
+      <a href="/admin/complaints?status=Pending" class="btn btn-light btn-lg"><%- icon('inbox') %> Review pending</a>
+      <a href="/admin/summary" class="btn btn-ghost-light btn-lg"><%- icon('chart') %> Summary report</a>
+    </div>
+  </div>
+  <div class="hero-ring" aria-label="Resolution rate">
+    <% const rate = stats.total ? Math.round(stats.Resolved / stats.total * 100) : 0; %>
+    <div class="ring" style="--p: <%= rate %>"><div><strong><%= rate %>%</strong><small>resolved</small></div></div>
+  </div>
+</section>
+
+<section class="stats">
+  <a href="/admin/complaints" class="stat stat-total"><span class="stat-icon"><%- icon('inbox') %></span><div><small>Total complaints</small><strong><%= stats.total %></strong></div></a>
+  <a href="/admin/complaints?status=Pending" class="stat stat-pending"><span class="stat-icon"><%- icon('clock') %></span><div><small>Pending</small><strong><%= stats.Pending %></strong></div></a>
+  <a href="/admin/complaints?status=In+Progress" class="stat stat-progress"><span class="stat-icon"><%- icon('activity') %></span><div><small>In progress</small><strong><%= stats['In Progress'] %></strong></div></a>
+  <a href="/admin/complaints?status=Resolved" class="stat stat-resolved"><span class="stat-icon"><%- icon('check') %></span><div><small>Resolved</small><strong><%= stats.Resolved %></strong></div></a>
+</section>
+
+<div class="grid-main">
+  <section class="card">
+    <div class="card-head">
+      <h3>Needs attention</h3>
+      <a href="/admin/complaints" class="link">All complaints <%- icon('arrow') %></a>
+    </div>
+    <% if (!urgent.length) { %>
+      <div class="empty"><div class="empty-icon"><%- icon('check') %></div><h4>All caught up!</h4><p class="muted">There are no open complaints.</p></div>
+    <% } else { %>
+      <div class="item-list">
+        <% urgent.forEach(c => { %>
+          <a href="/admin/complaints/<%= c.id %>" class="item">
+            <span class="cat-icon cat-<%= c.category_icon %>"><%- icon(c.category_icon) %></span>
+            <div class="item-main">
+              <strong><%= c.title %></strong>
+              <small><%= c.ref_no %> · <%= c.location %> · <%= c.student_name %> · <%= timeAgo(c.created_at) %></small>
+            </div>
+            <%- include('../partials/priority', { priority: c.priority }) %>
+            <%- include('../partials/status', { status: c.status }) %>
+          </a>
+        <% }) %>
+      </div>
+    <% } %>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h3>Complaints by category</h3></div>
+    <div class="hbars">
+      <% byCategory.forEach(c => { %>
+        <a class="hbar" href="/admin/complaints?category=<%= c.id %>" data-tip="<%= c.name %>: <%= c.n %> total, <%= c.open %> open">
+          <span class="hbar-label"><span class="cat-icon sm cat-<%= c.icon %>"><%- icon(c.icon) %></span><%= c.name %></span>
+          <span class="hbar-track"><span class="hbar-fill" style="width: <%= (c.n / maxCat * 100).toFixed(1) %>%"></span></span>
+          <span class="hbar-val"><%= c.n %></span>
+        </a>
+      <% }) %>
+    </div>
+  </section>
+</div>
+<%- include('../partials/shell-bottom') %>

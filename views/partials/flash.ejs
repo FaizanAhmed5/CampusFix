@@ -1,0 +1,7 @@
+<% if (flash) { %>
+  <div class="alert alert-<%= flash.type %>" data-autohide>
+    <%- icon(flash.type === 'success' ? 'check' : 'alert') %>
+    <span><%= flash.message %></span>
+    <button class="alert-close" aria-label="Dismiss" onclick="this.parentElement.remove()">×</button>
+  </div>
+<% } %>

@@ -1,0 +1,19 @@
+<ol class="timeline">
+  <% timeline.forEach((t, i) => { const m = STATUS_META[t.new_status]; %>
+    <li class="tl-item tl-<%= m.cls %> <%= i === timeline.length - 1 ? 'tl-current' : '' %>">
+      <span class="tl-dot"><%- icon(m.icon) %></span>
+      <div class="tl-body">
+        <div class="tl-head">
+          <strong>
+            <% if (t.old_status && t.old_status !== t.new_status) { %><%= t.old_status %> → <%= t.new_status %>
+            <% } else if (!t.old_status) { %>Complaint submitted
+            <% } else { %>Remark added<% } %>
+          </strong>
+          <time title="<%= fmtDate(t.created_at) %>"><%= fmtDate(t.created_at) %></time>
+        </div>
+        <% if (t.remark && t.old_status) { %><p class="tl-remark">“<%= t.remark %>”</p><% } %>
+        <small class="muted">by <%= t.by_name %><%= t.by_role === 'admin' ? ' · Administrator' : '' %></small>
+      </div>
+    </li>
+  <% }) %>
+</ol>

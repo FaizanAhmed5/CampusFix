@@ -1,0 +1,71 @@
+<%- include('../partials/shell-top') %>
+<% const f = (typeof form !== 'undefined' && form) ? form : { status: complaint.status, remark: '' }; %>
+<div class="page-head">
+  <div>
+    <a href="/admin/complaints" class="back-link"><%- icon('back') %> All complaints</a>
+    <h1><%= complaint.title %></h1>
+    <div class="head-meta">
+      <span class="ref"><%= complaint.ref_no %></span>
+      <%- include('../partials/status', { status: complaint.status }) %>
+      <%- include('../partials/priority', { priority: complaint.priority }) %>
+      <span class="muted small">Submitted <%= timeAgo(complaint.created_at) %></span>
+    </div>
+  </div>
+</div>
+
+<div class="grid-main">
+  <div class="stack">
+    <section class="card">
+      <div class="card-head"><h3>Complaint details</h3></div>
+      <dl class="details">
+        <div><dt>Category</dt><dd><span class="cat-icon sm cat-<%= complaint.category_icon %>"><%- icon(complaint.category_icon) %></span><%= complaint.category %></dd></div>
+        <div><dt>Location</dt><dd><%- icon('pin') %><%= complaint.location %></dd></div>
+        <div><dt>Submitted</dt><dd><%= fmtDate(complaint.created_at) %></dd></div>
+        <div><dt>Last updated</dt><dd><%= fmtDate(complaint.updated_at) %></dd></div>
+        <% if (complaint.resolved_at) { %><div><dt>Resolved on</dt><dd><%= fmtDate(complaint.resolved_at) %></dd></div><% } %>
+      </dl>
+      <h4 class="sub">Description</h4>
+      <p class="description"><%= complaint.description %></p>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h3>Submitted by</h3></div>
+      <div class="person">
+        <span class="avatar avatar-lg"><%= complaint.student_name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase() %></span>
+        <div>
+          <strong><%= complaint.student_name %></strong>
+          <small class="block muted"><%= complaint.student_reg %></small>
+          <a href="mailto:<%= complaint.student_email %>" class="small"><%= complaint.student_email %></a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="stack">
+    <section class="card update-card">
+      <div class="card-head"><h3><%- icon('tool') %> Update status</h3></div>
+      <%- include('../partials/errors') %>
+      <form method="post" action="/admin/complaints/<%= complaint.id %>/status" class="form">
+        <div class="status-picker">
+          <% STATUSES.forEach(s => { const m = STATUS_META[s]; %>
+            <label class="status-option">
+              <input type="radio" name="status" value="<%= s %>" <%= f.status === s ? 'checked' : '' %>>
+              <span class="so so-<%= m.cls %>"><%- icon(m.icon) %><%= s %><% if (s === complaint.status) { %><em>current</em><% } %></span>
+            </label>
+          <% }) %>
+        </div>
+        <label class="field">
+          <span>Remark for the student <small class="muted">(required for Resolved / Rejected)</small></span>
+          <textarea name="remark" rows="3" maxlength="500" placeholder="e.g. Electrician assigned, work will be completed by tomorrow."><%= f.remark %></textarea>
+        </label>
+        <button class="btn btn-primary btn-block" type="submit"><%- icon('check') %> Save update</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h3>Status history</h3></div>
+      <%- include('../partials/timeline') %>
+    </section>
+  </div>
+</div>
+<%- include('../partials/shell-bottom') %>

@@ -1,0 +1,52 @@
+<%- include('../partials/shell-top') %>
+<%
+  const steps = ['Pending', 'In Progress', 'Resolved'];
+  const idx = complaint.status === 'Rejected' ? -1 : steps.indexOf(complaint.status);
+%>
+<div class="page-head">
+  <div>
+    <a href="/student/complaints" class="back-link"><%- icon('back') %> My complaints</a>
+    <h1><%= complaint.title %></h1>
+    <div class="head-meta">
+      <span class="ref"><%= complaint.ref_no %></span>
+      <%- include('../partials/status', { status: complaint.status }) %>
+      <%- include('../partials/priority', { priority: complaint.priority }) %>
+    </div>
+  </div>
+</div>
+
+<section class="card progress-card">
+  <% if (complaint.status === 'Rejected') { %>
+    <div class="rejected-note"><%- icon('x') %> This complaint was closed as <strong>Rejected</strong>. See the remark from the maintenance office below.</div>
+  <% } else { %>
+    <div class="stepper">
+      <% steps.forEach((s, i) => { %>
+        <div class="step <%= i < idx ? 'done' : '' %> <%= i === idx ? 'current' : '' %>">
+          <span class="step-dot"><%- icon(STATUS_META[s].icon) %></span>
+          <span class="step-label"><%= s %></span>
+        </div>
+        <% if (i < steps.length - 1) { %><div class="step-line <%= i < idx ? 'done' : '' %>"></div><% } %>
+      <% }) %>
+    </div>
+  <% } %>
+</section>
+
+<div class="grid-main">
+  <section class="card">
+    <div class="card-head"><h3>Complaint details</h3></div>
+    <dl class="details">
+      <div><dt>Category</dt><dd><span class="cat-icon sm cat-<%= complaint.category_icon %>"><%- icon(complaint.category_icon) %></span><%= complaint.category %></dd></div>
+      <div><dt>Location</dt><dd><%- icon('pin') %><%= complaint.location %></dd></div>
+      <div><dt>Submitted</dt><dd><%= fmtDate(complaint.created_at) %></dd></div>
+      <div><dt>Last updated</dt><dd><%= fmtDate(complaint.updated_at) %></dd></div>
+      <% if (complaint.resolved_at) { %><div><dt>Resolved on</dt><dd><%= fmtDate(complaint.resolved_at) %></dd></div><% } %>
+    </dl>
+    <h4 class="sub">Description</h4>
+    <p class="description"><%= complaint.description %></p>
+  </section>
+  <section class="card">
+    <div class="card-head"><h3>Status timeline</h3></div>
+    <%- include('../partials/timeline') %>
+  </section>
+</div>
+<%- include('../partials/shell-bottom') %>

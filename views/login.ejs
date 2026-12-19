@@ -1,0 +1,42 @@
+<%- include('partials/meta') %>
+<body class="auth-body">
+<div class="auth">
+  <%- include('auth-hero') %>
+  <section class="auth-panel">
+    <div class="auth-form-wrap">
+      <button class="icon-btn theme-float" id="themeBtn" aria-label="Toggle dark mode">
+        <span class="when-light"><%- icon('moon') %></span><span class="when-dark"><%- icon('sun') %></span>
+      </button>
+      <h2>Welcome back</h2>
+      <p class="muted">Sign in to report or manage campus complaints.</p>
+      <%- include('partials/flash') %>
+      <%- include('partials/errors') %>
+      <form method="post" action="/login" class="form" novalidate>
+        <label class="field">
+          <span>Email address</span>
+          <div class="input-icon"><%- icon('mail') %><input type="email" name="email" value="<%= form.email || '' %>" placeholder="you@cuisahiwal.edu.pk" required autocomplete="email" autofocus></div>
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <div class="input-icon"><%- icon('lock') %><input type="password" name="password" placeholder="••••••••" required autocomplete="current-password">
+            <button type="button" class="pw-toggle" data-pw-toggle aria-label="Show password"><%- icon('eye') %></button></div>
+        </label>
+        <button class="btn btn-primary btn-block btn-lg" type="submit">Sign in <%- icon('arrow') %></button>
+      </form>
+      <p class="auth-switch">New student? <a href="/register">Create an account</a></p>
+
+      <div class="demo-box">
+        <div class="demo-title"><%- icon('user') %> Demo accounts <small>(click to fill)</small></div>
+        <button type="button" class="demo-row" data-fill="admin@cuisahiwal.edu.pk|admin123">
+          <span class="avatar avatar-admin">AD</span><span><strong>Administrator</strong><small>admin@cuisahiwal.edu.pk · admin123</small></span>
+        </button>
+        <button type="button" class="demo-row" data-fill="student@cuisahiwal.edu.pk|student123">
+          <span class="avatar">AR</span><span><strong>Student</strong><small>student@cuisahiwal.edu.pk · student123</small></span>
+        </button>
+      </div>
+    </div>
+  </section>
+</div>
+<script src="/js/app.js"></script>
+</body>
+</html>

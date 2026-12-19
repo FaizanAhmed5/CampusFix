@@ -1,0 +1,23 @@
+{
+  "name": "campus-complaint-management-system",
+  "version": "1.0.0",
+  "description": "Campus Complaint and Maintenance Management System - CSE-494 Software Project Management final project",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "dev": "node --disable-warning=ExperimentalWarning --watch server.js",
+    "seed": "node --disable-warning=ExperimentalWarning src/seed.js --reset",
+    "export-db": "node --disable-warning=ExperimentalWarning src/export.js",
+    "test": "node --disable-warning=ExperimentalWarning --test --test-concurrency=1 tests/app.test.js"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "license": "MIT",
+  "private": true,
+  "dependencies": {
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "express-session": "^1.19.0"
+  }
+}

@@ -1,0 +1,73 @@
+<%- include('../partials/shell-top') %>
+<section class="hero-banner">
+  <div>
+    <span class="eyebrow">Student Portal</span>
+    <h1>Hi <%= user.name.split(' ')[0] %>, how is campus today?</h1>
+    <p>Report a facility problem and follow it until it's fixed. Every update from the maintenance office appears on your complaint timeline.</p>
+    <div class="hero-actions">
+      <a href="/student/complaints/new" class="btn btn-light btn-lg"><%- icon('plus') %> New complaint</a>
+      <a href="/student/complaints" class="btn btn-ghost-light btn-lg"><%- icon('list') %> My complaints</a>
+    </div>
+  </div>
+  <div class="hero-art" aria-hidden="true">
+    <span><%- icon('wifi') %></span><span><%- icon('zap') %></span><span><%- icon('book') %></span><span><%- icon('cpu') %></span><span><%- icon('box') %></span><span><%- icon('tool') %></span>
+  </div>
+</section>
+
+<section class="stats">
+  <a href="/student/complaints" class="stat stat-total"><span class="stat-icon"><%- icon('inbox') %></span><div><small>Total submitted</small><strong><%= stats.total %></strong></div></a>
+  <a href="/student/complaints?status=Pending" class="stat stat-pending"><span class="stat-icon"><%- icon('clock') %></span><div><small>Pending</small><strong><%= stats.Pending %></strong></div></a>
+  <a href="/student/complaints?status=In+Progress" class="stat stat-progress"><span class="stat-icon"><%- icon('activity') %></span><div><small>In progress</small><strong><%= stats['In Progress'] %></strong></div></a>
+  <a href="/student/complaints?status=Resolved" class="stat stat-resolved"><span class="stat-icon"><%- icon('check') %></span><div><small>Resolved</small><strong><%= stats.Resolved %></strong></div></a>
+</section>
+
+<div class="grid-main">
+  <section class="card">
+    <div class="card-head">
+      <h3>Recent complaints</h3>
+      <a href="/student/complaints" class="link">View all <%- icon('arrow') %></a>
+    </div>
+    <% if (!recent.length) { %>
+      <div class="empty">
+        <div class="empty-icon"><%- icon('inbox') %></div>
+        <h4>No complaints yet</h4>
+        <p class="muted">When you report an issue it will show up here.</p>
+        <a href="/student/complaints/new" class="btn btn-primary"><%- icon('plus') %> Report an issue</a>
+      </div>
+    <% } else { %>
+      <div class="item-list">
+        <% recent.forEach(c => { %>
+          <a href="/student/complaints/<%= c.id %>" class="item">
+            <span class="cat-icon cat-<%= c.category_icon %>"><%- icon(c.category_icon) %></span>
+            <div class="item-main">
+              <strong><%= c.title %></strong>
+              <small><%= c.ref_no %> · <%= c.category %> · <%= timeAgo(c.created_at) %></small>
+            </div>
+            <%- include('../partials/status', { status: c.status }) %>
+          </a>
+        <% }) %>
+      </div>
+    <% } %>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h3>Latest updates</h3></div>
+    <% if (!activity.length) { %>
+      <p class="muted small">No updates from the maintenance office yet.</p>
+    <% } else { %>
+      <ul class="feed">
+        <% activity.forEach(a => { const m = STATUS_META[a.new_status]; %>
+          <li>
+            <span class="feed-dot dot-<%= m.cls %>"><%- icon(m.icon) %></span>
+            <div>
+              <a href="/student/complaints/<%= a.cid %>"><strong><%= a.ref_no %></strong></a> marked <strong><%= a.new_status %></strong>
+              <% if (a.remark) { %><p class="feed-remark"><%= a.remark %></p><% } %>
+              <small class="muted"><%= timeAgo(a.created_at) %></small>
+            </div>
+          </li>
+        <% }) %>
+      </ul>
+    <% } %>
+  </section>
+</div>
+<%- include('../partials/shell-bottom') %>
